@@ -6,6 +6,8 @@
   <title>Project Poop v1.1</title>
   <link rel="stylesheet" href="frontpage-style.css" />
   <style>
+    body{ margin:0; }
+    #scanlines{ position:fixed; inset:0; pointer-events:none; }
     /* Home screen layout (keeps the same CRT/background vibe as the music page) */
     .home-wrap{
   min-height:calc(var(--vh, 1vh) * 100);
@@ -14,13 +16,16 @@
       justify-content:center;
       padding:24px;
     }
+    .home-wrap > div{
+      width:min(604px, 100%);
+      min-width:0;
+    }
     .home-panel{
-      width:min(560px, 92vw);
-      border:1px solid rgba(255,255,255,0.12);
-      border-radius:18px;
-      background:rgba(0,0,0,0.55);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.55);
-      padding:22px;
+      border:0;
+      background:transparent;
+      box-shadow:none;
+      padding:clamp(0px, 3vw, 22px);
+      text-align:center;
       position:relative;
     }
     .home-title{
@@ -31,8 +36,45 @@
       margin:0 0 14px 0;
       font-size:14px;
     }
+    
+    .album-countdown{
+      margin:24px auto 32px;
+      color:#fff;
+      overflow-wrap:anywhere;
+    }
+    .countdown-title{
+      font-size:clamp(12px, 3vw, 18px);
+      letter-spacing:0.12em;
+      margin:0 0 12px;
+    }
+    .countdown-timer{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      max-width:500px;
+      margin:0 auto;
+    }
+    .countdown-value, .countdown-release{
+      display:block;
+      font-size:clamp(12px, 6.5vw, 60px);
+      line-height:1.2;
+      font-variant-numeric:tabular-nums;
+      text-shadow:0 0 4px rgba(255,255,255,0.7), 0 0 16px rgba(255,255,255,0.4);
+    }
+    .countdown-label, .countdown-date{
+      font-size:clamp(10px, 2.5vw, 14px);
+      opacity:0.75;
+    }
+    .countdown-date{
+      display:block;
+      margin-top:14px;
+      letter-spacing:0.12em;
+    }
+    .album-countdown [hidden]{
+      display:none;
+    }
     .home-buttons{
       display:flex;
+      justify-content:center;
       gap:12px;
       flex-wrap:wrap;
     }
@@ -49,7 +91,10 @@
       text-decoration:none;
       font-weight:600;
       transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
-      min-width: 140px;
+      box-sizing:border-box;
+      max-width:100%;
+      min-width:min(140px, 100%);
+      overflow-wrap:anywhere;
     }
     .home-btn:hover{
       transform: translateY(-1px);
@@ -91,6 +136,7 @@
     }
     .terminal-input{
       flex:1;
+      min-width:0;
       background: transparent;
       border: 0;
       outline: none;
@@ -100,6 +146,7 @@
     }
 
     .terminal-output{
+      box-sizing:border-box;
       width:100%;
       max-height: 180px;
       overflow:auto;
@@ -150,7 +197,10 @@
     }
 
     .boot-panel{
-      width: min(720px, 92vw);
+      box-sizing:border-box;
+      min-width:0;
+      width:min(720px, 100%);
+      overflow-wrap:anywhere;
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 18px;
       background: rgba(0,0,0,0.45);
@@ -216,7 +266,6 @@
   }
 }
   </style>
-</head>
 
   <script type="module">
 import { refreshAccountButton } from "./auth-ui.js";
@@ -232,6 +281,7 @@ refreshAccountButton();
   window.addEventListener('orientationchange', updateViewportHeight);
   updateViewportHeight();
 </script>
+</head>
 
 <body>
   
@@ -259,6 +309,18 @@ refreshAccountButton();
       <div>
         <div class="home-panel">
           <p class="home-title">Project Poop v1.1</p>
+
+          <section class="album-countdown" aria-labelledby="countdown-title">
+            <h1 class="countdown-title" id="countdown-title">NEW ALBUM INCOMING</h1>
+            <div class="countdown-timer" id="countdown-timer" role="timer">
+              <div><span class="countdown-value">00</span><span class="countdown-label">DAYS</span></div>
+              <div><span class="countdown-value">00</span><span class="countdown-label">HRS</span></div>
+              <div><span class="countdown-value">00</span><span class="countdown-label">MIN</span></div>
+              <div><span class="countdown-value">00</span><span class="countdown-label">SEC</span></div>
+            </div>
+            <div role="status"><span class="countdown-release" id="countdown-release" hidden>OUT NOW</span></div>
+            <time class="countdown-date" datetime="2027-01-17T00:00:00-05:00">01.17.2027</time>
+          </section>
 
           <div class="home-buttons">
   <a class="home-btn" href="frontpage.html">Music</a>
@@ -363,6 +425,7 @@ let bussinAudio = null;
         // fade into main
         setTimeout(() => {
           boot.style.opacity = '0';
+          startCountdown();
           main.style.opacity = '1';
 
           // remove boot overlay after fade
@@ -378,6 +441,38 @@ let bussinAudio = null;
       boot.style.opacity = '1';
 
       setTimeout(step, firstDelay);
+    }
+
+    function startCountdown() {
+      const release = Date.parse('2027-01-17T00:00:00-05:00');
+      const title = document.getElementById('countdown-title');
+      const timer = document.getElementById('countdown-timer');
+      const values = timer.querySelectorAll('.countdown-value');
+      const released = document.getElementById('countdown-release');
+
+      function update() {
+        const remaining = release - Date.now();
+        if (remaining <= 0) {
+          title.textContent = 'TRANSMISSION COMPLETE';
+          timer.hidden = true;
+          released.hidden = false;
+          return;
+        }
+
+        const seconds = Math.ceil(remaining / 1000);
+        const units = [
+          Math.floor(seconds / 86400),
+          Math.floor(seconds / 3600) % 24,
+          Math.floor(seconds / 60) % 60,
+          seconds % 60
+        ];
+        values.forEach((value, index) => {
+          value.textContent = String(units[index]).padStart(2, '0');
+        });
+        setTimeout(update, remaining % 1000 || 1000);
+      }
+
+      update();
     }
 
     window.addEventListener('load', runBootSequence);
