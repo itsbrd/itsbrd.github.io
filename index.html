@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Project Poop</title>
+  <title>Project Poop v1.1</title>
   <link rel="stylesheet" href="frontpage-style.css" />
   <style>
     /* Home screen layout (keeps the same CRT/background vibe as the music page) */
@@ -258,7 +258,7 @@ refreshAccountButton();
     <div class="home-wrap">
       <div>
         <div class="home-panel">
-          <p class="home-title">Project Poop</p>
+          <p class="home-title">Project Poop v1.1</p>
 
           <div class="home-buttons">
   <a class="home-btn" href="frontpage.html">Music</a>
@@ -319,12 +319,15 @@ let bussinAudio = null;
       if (!boot || !bootText || !main) return;
 
       const lines = [
-        { t: 'PROJECT POOP OS v1.0', cls: '' },
+        { t: 'PROJECT POOP OS v1.1', cls: '' },
         { t: 'INITIALIZING SYSTEM...', cls: 'dim' },
         { t: 'SCANLINES: OK', cls: '' },
         { t: 'AUDIO ENGINE: OK', cls: '' },
+        { t: 'TERMINAL v2: OK', cls: '' },
+        { t: 'ESTABLISHING TRANSMISSION...', cls: 'dim' },
+        { t: 'RELEASE COUNTDOWN: ACTIVE', cls: '' },
         { t: 'LOADING INTERFACE...', cls: 'dim' },
-        { t: 'WELCOME.', cls: '' }
+        { t: 'WELCOME BACK.', cls: '' }
       ];
 
       bootText.innerHTML = '';
@@ -398,10 +401,10 @@ let bussinAudio = null;
     }
 
     function printBannerOnce(){
-      const seenKey = 'pp_term_seen_v1';
+      const seenKey = 'pp_term_seen_v2';
       if (localStorage.getItem(seenKey)) return;
       localStorage.setItem(seenKey, '1');
-      printLine('ProjectPoop Terminal v1');
+      printLine('ProjectPoop Terminal v2');
       printLine('Type "help" to see commands.');
     }
 
