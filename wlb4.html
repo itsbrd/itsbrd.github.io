@@ -10,6 +10,10 @@
 body { color:var(--fg); text-shadow:0 0 2px #ff69b477,0 0 8px #ff69b444; }
 .track-title,.status,.time,.playbtn,footer,.album-title { color:var(--fg); }
 .album-title { text-align:center; font-size:clamp(18px,4vw,30px); margin:0; }
+.album-download { font:inherit; color:var(--fg); background:#000; border:1px solid var(--fg); border-radius:12px; padding:14px 22px; cursor:pointer; }
+.album-download:hover:not(:disabled) { background:#29101f; }
+.album-download:disabled { opacity:.55; cursor:default; }
+.download-status { text-align:center; font-size:14px; max-width:90vw; }
 </style>
 </head>
 <script type="module">
@@ -30,6 +34,8 @@ refreshAccountButton();
      <h1 class="album-title">Whole Lotta Blue 4: The Blue Before the Two</h1>
 
 
+    <button id="download-album" class="album-download" type="button" disabled>DOWNLOAD FULL EP (.ZIP)</button>
+    <div id="download-status" class="download-status" role="status"></div>
     <div id="status" class="status" aria-live="polite"></div>
 
     <!-- Playlist loads here -->
@@ -41,7 +47,7 @@ refreshAccountButton();
     PROJECT POOP is a subsidiary of DARK SIGMA INC., owned and operated by FREEZY LLC. Copyright 2025
   </footer>
 
-  <script type="module" src="wlb4.js"></script>
+  <script type="module" src="wlb4.js?v=2"></script>
 
   <script>
     function drawScanlines() {
