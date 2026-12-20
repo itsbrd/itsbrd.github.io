@@ -201,6 +201,47 @@ function buildTrackUI(song){
   return card;
 }
 
+function setupAlbumDownload(songs){
+  const button = document.getElementById('download-album');
+  const status = document.getElementById('download-status');
+  if (!button || !status || !songs.length) return;
+  button.disabled = false;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      status.textContent = 'Preparing download...';
+      const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
+      const zip = new JSZip();
+      for (let i = 0; i < songs.length; i++){
+        status.textContent = 'Downloading track ' + (i + 1) + ' / ' + songs.length + '...';
+        const response = await fetch(songs[i].file);
+        if (!response.ok) throw new Error('Could not download ' + songs[i].title);
+        zip.file(decodeURIComponent(songs[i].file.split('/').pop()), await response.arrayBuffer());
+      }
+      try {
+        const cover = await fetch('wlb4.png');
+        if (cover.ok) zip.file('wlb4.png', await cover.arrayBuffer());
+      } catch {}
+      status.textContent = 'Creating ZIP...';
+      const blob = await zip.generateAsync({type:'blob', compression:'STORE'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Whole Lotta Blue 4 - The Blue Before the Two.zip';
+      link.textContent = 'Save ZIP again';
+      link.style.color = 'inherit';
+      status.replaceChildren(link);
+      link.click();
+      setTimeout(() => { URL.revokeObjectURL(url); if (link.isConnected) status.textContent = 'Download ready. Click the button to download again.'; }, 120000);
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'Download failed. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 async function init(){
   if (!playlistEl){
     console.warn('[Init] No #playlist found.');
@@ -222,6 +263,7 @@ async function init(){
 
   playlistEl.innerHTML = '';
   songs.forEach(song => playlistEl.appendChild(buildTrackUI(song)));
+  setupAlbumDownload(songs);
 
   if (songsFoundEl){
     songsFoundEl.textContent = `Songs Found: 0/${TOTAL_SONGS}`;
