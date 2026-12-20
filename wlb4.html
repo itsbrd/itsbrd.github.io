@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Whole Lotta Blue 4: The Blue Before the Two</title>
+  <link rel="stylesheet" href="frontpage-style.css" />
+<style>
+:root { --fg:#ff69b4; --muted:#ff9bcc; }
+body { color:var(--fg); text-shadow:0 0 2px #ff69b477,0 0 8px #ff69b444; }
+.track-title,.status,.time,.playbtn,footer,.album-title { color:var(--fg); }
+.album-title { text-align:center; font-size:clamp(18px,4vw,30px); margin:0; }
+</style>
+</head>
+<script type="module">
+import { refreshAccountButton } from "./auth-ui.js";
+refreshAccountButton();
+</script>
+<body>
+
+  <canvas id="scanlines"></canvas>
+  <div class="background"></div>
+<div class="pp-topright"><a id="ppAccountBtn" href="auth.html">Log in</a></div>
+  
+  
+  <main class="hero-stack">
+<!-- Album cover -->
+    <img id="album-art" class="album-art" src="wlb4.png" alt="Album art" />
+
+     <h1 class="album-title">Whole Lotta Blue 4: The Blue Before the Two</h1>
+
+
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <!-- Playlist loads here -->
+    <div id="playlist" class="playlist"></div>
+
+  </main>
+
+  <footer>
+    PROJECT POOP is a subsidiary of DARK SIGMA INC., owned and operated by FREEZY LLC. Copyright 2025
+  </footer>
+
+  <script type="module" src="wlb4.js"></script>
+
+  <script>
+    function drawScanlines() {
+      const canvas = document.getElementById('scanlines');
+      const ctx = canvas.getContext('2d');
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+
+      for (let y = 0; y < height; y += 2) {
+        ctx.fillRect(0, y, width, 1);
+      }
+    }
+
+    window.addEventListener('load', drawScanlines);
+    window.addEventListener('resize', drawScanlines);
+  </script>
+
+</body>
+</html>
