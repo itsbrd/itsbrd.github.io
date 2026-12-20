@@ -518,6 +518,10 @@ let bussinAudio = null;
       const c = (cmd || '').toLowerCase();
 
       switch (c){
+        case 'wlb4':
+          window.location.href = 'wlb4.html';
+          break;
+
         case 'help':
           printLine('Commands:');
           printLine('  help   - show this list');
